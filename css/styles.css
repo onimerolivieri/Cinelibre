@@ -104,9 +104,12 @@
     background:linear-gradient(100deg,#141821 30%,#1d222c 50%,#141821 70%);background-size:200% 100%;animation:sh 1.3s infinite}
   @keyframes sh{to{background-position:-200% 0}}
   .msg{text-align:center;color:var(--dim);padding:60px 10px;font-size:14px}
-  .more{display:block;margin:26px auto 0;padding:11px 26px;border-radius:999px;border:1px solid var(--line);
-    background:var(--bg2);font-size:13px;font-weight:600}
-  .more:hover{border-color:var(--acc)}
+  .pagination{display:flex;justify-content:center;align-items:center;gap:8px;margin:26px auto 0}
+  .pagination[hidden]{display:none}
+  .page-button{min-width:40px;height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);
+    background:var(--bg2);font-size:13px;font-weight:600;cursor:pointer}
+  .page-button:hover{border-color:var(--acc)}
+  .page-button.active{background:var(--acc);border-color:var(--acc);color:#fff}
 
   .modal{position:fixed;inset:0;z-index:100;display:none;background:rgba(3,4,6,.88);
     backdrop-filter:blur(6px);padding:20px;overflow:auto}
