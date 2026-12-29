@@ -679,6 +679,14 @@
     }).join("");
   }
 
+  function getNextEpisode(m, season, episode){
+    const episodes = (m.videos || [])
+      .filter(v=>v.season > 0 && v.number > 0)
+      .sort((a,b)=>Number(a.season)-Number(b.season) || Number(a.number)-Number(b.number));
+    const current = episodes.findIndex(v=>Number(v.season)===season && Number(v.number)===episode);
+    return current >= 0 ? episodes[current + 1] || null : null;
+  }
+
   /* ---------- reproductor ---------- */
   function player(m, s, e){
     clearTimeout(playerTimer);
@@ -692,12 +700,14 @@
     let url = isTv ? srv.tv(id, s, e) : srv.movie(id);
     if (srv.param && at) url += `?${srv.param}=${Math.floor(Number(at))}`;
     S.s = s; S.e = e;
+    const next = isTv ? getNextEpisode(m, s, e) : null;
 
     sheet.innerHTML = `
       <div class="frame"><iframe id="fr" src="${url}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="origin"></iframe></div>
       <div class="pbar">
         <span class="name">${esc(m.name)}${isTv ? ` · T${s} E${e}` : ""}</span>
         <span class="player-status" id="playerStatus" role="status" aria-live="polite">Conectando con el servidor…</span>
+        ${next ? `<button class="ghost" id="nextEp">⏭ Siguiente capítulo</button>` : ""}
         <button class="ghost" id="nextSrv">Otro servidor</button>
         <button class="ghost" data-close>✕ Cerrar</button>
       </div>`;
@@ -768,6 +778,11 @@
       setStorage("srv", S.srv);
       toast("Servidor: " + SERVERS.find(x=>x.id===S.srv).name);
       player(S.cur, S.s, S.e);
+      return;
+    }
+    if (e.target.closest("#nextEp") && S.cur){
+      const next = getNextEpisode(S.cur, S.s, S.e);
+      if (next) player(S.cur, Number(next.season), Number(next.number));
     }
   });
 
