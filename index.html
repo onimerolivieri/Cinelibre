@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CineLibre — Películas, Series y Anime</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header>
+  <div class="logo"><div class="dot">▶</div><b>CineLibre</b></div>
+  <div class="search" id="searchWrap">
+    <span class="ico">⌕</span>
+    <input id="q" type="search" placeholder="Buscar películas, series o anime…" autocomplete="off" aria-label="Buscar catálogo">
+    <button class="x" id="clear" aria-label="Limpiar">✕</button>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Todo el catálogo, <em>por género</em></h1>
+  <p>Estrenos, series y anime con reproductor multi-servidor en español. Catálogo vía Cinemeta y AniList, reproducción vía UnLimPlay y PlayLatinSRC.</p>
+</section>
+
+<details class="language-settings">
+  <summary>Configurar títulos y sinopsis en español</summary>
+  <form id="tmdbSettings" class="language-settings-body">
+    <label for="tmdbApiKey">API key de TMDb</label>
+    <div class="language-settings-row">
+      <input id="tmdbApiKey" type="password" autocomplete="off" placeholder="Pega aquí tu API key">
+      <button class="ghost" type="submit">Guardar</button>
+    </div>
+    <p>La clave se guarda solo en este navegador y se envía a TMDb al consultar. Si hay traducción, verás el título y la sinopsis en español junto al original.</p>
+    <p>Este producto usa la API de TMDb, pero no está respaldado ni certificado por TMDb.</p>
+    <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener noreferrer">Solicitar una API key en TMDb</a>
+  </form>
+</details>
+
+<section class="browse-controls" aria-label="Navegación del catálogo">
+  <div class="nav-panel type-panel">
+    <div class="nav-heading">
+      <span class="nav-title">Explorar</span>
+      <span class="nav-hint">Tipo de contenido</span>
+    </div>
+    <nav class="tabs type-tabs" aria-label="Tipo de contenido">
+      <button class="tab type-tab on" data-type="movie" aria-pressed="true">Películas</button>
+      <button class="tab type-tab" data-type="series" aria-pressed="false">Series</button>
+      <button class="tab type-tab" data-type="anime" aria-pressed="false">Anime</button>
+    </nav>
+  </div>
+
+  <div class="nav-panel library-panel">
+    <div class="nav-heading">
+      <span class="nav-title">Mi biblioteca</span>
+      <span class="nav-hint">Tu colección personal</span>
+    </div>
+    <nav class="tabs library-tabs" aria-label="Mi biblioteca">
+      <button class="tab view-tab on" data-view="catalog" aria-pressed="true">Catálogo</button>
+      <button class="tab view-tab" data-view="watching" aria-pressed="false">
+        Mi lista <span class="view-count" data-count="watching">0</span>
+      </button>
+      <button class="tab view-tab" data-view="favorites" aria-pressed="false">
+        Favoritos <span class="view-count" data-count="favorite">0</span>
+      </button>
+      <button class="tab view-tab" data-view="completed" aria-pressed="false">
+        Terminadas <span class="view-count" data-count="completed">0</span>
+      </button>
+    </nav>
+  </div>
+</section>
+
+<section class="genre-panel" aria-label="Filtrar por género">
+  <div class="genre-heading">
+    <span class="nav-title">Géneros</span>
+    <span class="nav-hint">Filtra el catálogo</span>
+  </div>
+  <div class="genres" id="genres"></div>
+</section>
+
+<main>
+  <div class="grid" id="grid" aria-live="polite"></div>
+  <div id="msg" class="msg"></div>
+  <button class="more" id="more" hidden>Cargar más</button>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Ficha de contenido"><div class="sheet" id="sheet" tabindex="-1"></div></div>
+<div class="toast" id="toast"></div>
+<script src="js/app.js" defer></script>
+</body>
+</html>
