@@ -40,7 +40,7 @@
 
   const grid = document.getElementById("grid");
   const msg  = document.getElementById("msg");
-  const more = document.getElementById("more");
+  const pagination = document.getElementById("pagination");
   const q    = document.getElementById("q");
   const wrap = document.getElementById("searchWrap");
   const modal= document.getElementById("modal");
@@ -49,7 +49,8 @@
   const toastEl = document.getElementById("toast");
   const tmdbKeyInput = document.getElementById("tmdbApiKey");
 
-  const S = { type:"movie", view:"catalog", genre:"", skip:0, page:1, q:"", busy:false, end:false,
+  const S = { type:"movie", view:"catalog", genre:"", skip:0, page:1, currentPage:1, pageSize:0,
+              q:"", busy:false, end:false,
               items:[], cur:null, curType:"movie", srv:getStorage("srv","ulp"), s:1, e:1, abort:null };
   const cardItems = new WeakMap();
   const translatingCards = new WeakSet();
@@ -246,7 +247,7 @@
   }
   function renderLibrary(){
     grid.innerHTML = "";
-    more.hidden = true;
+    pagination.hidden = true;
     msg.textContent = "";
     const query = S.q.trim().toLocaleLowerCase();
     const field = S.view === "favorites" ? "favorite" : S.view;
@@ -400,9 +401,42 @@
   }
 
   /* ---------- carga ---------- */
+  function renderPagination(){
+    pagination.innerHTML = "";
+    if (S.view !== "catalog" || S.q || !S.items.length){
+      pagination.hidden = true;
+      return;
+    }
+
+    const current = S.currentPage;
+    let first = Math.max(1, current - 2);
+    let last = S.end ? current : first + 4;
+
+    if (S.end && current === 1){
+      pagination.hidden = true;
+      return;
+    }
+    if (S.end) last = current;
+
+    for (let page = first; page <= last; page++){
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = String(page);
+      button.dataset.page = String(page);
+      button.className = "page-button";
+      button.setAttribute("aria-label", `Ir a la página ${page}`);
+      if (page === current){
+        button.className += " active";
+        button.setAttribute("aria-current", "page");
+      }
+      pagination.appendChild(button);
+    }
+    pagination.hidden = false;
+  }
+
   async function load(){
     if (S.busy || S.end) return;
-    S.busy = true; more.hidden = true;
+    S.busy = true; pagination.hidden = true;
     if (!S.items.length) msg.textContent = "";
     skel(12);
     const controller = new AbortController();
@@ -434,6 +468,7 @@
           imdb_id: m.imdb_id || m.id, moviedb_id: m.moviedb_id, anime: false, type: S.type
         }));
         hasMore = !!d.hasMore;
+        if (!S.pageSize && items.length) S.pageSize = items.length;
         S.skip += items.length;
       }
 
@@ -447,12 +482,12 @@
       S.items.push(...usable);
       if (!hasMore || !items.length) S.end = true;
       if (!S.items.length) msg.textContent = "Sin resultados con ese filtro.";
-      more.hidden = S.end || !!S.q;
+      renderPagination();
     }catch(err){
       if (err.name === "AbortError") return;
       dropSkel();
       msg.textContent = "No se pudo cargar el catálogo. Revisa tu conexión.";
-      more.hidden = false;
+      pagination.hidden = true;
     }finally{
       if (S.abort === controller){
         S.abort = null;
@@ -464,7 +499,8 @@
   function reset(type){
     if (S.abort){ S.abort.abort(); S.abort = null; }
     S.busy = false;
-    S.type = type; S.view = "catalog"; S.genre = ""; S.skip = 0; S.page = 1; S.end = false; S.busy = false; S.items = [];
+    S.type = type; S.view = "catalog"; S.genre = ""; S.skip = 0; S.page = 1; S.currentPage = 1;
+    S.pageSize = 0; S.end = false; S.busy = false; S.items = [];
     grid.innerHTML = ""; msg.textContent = ""; q.value = ""; wrap.classList.remove("fill");
     S.q = "";
     updateViewControls();
@@ -489,11 +525,34 @@
     renderLibrary();
   }));
 
-  more.addEventListener("click", load);
+  pagination.addEventListener("click", event => {
+    const button = event.target.closest("[data-page]");
+    if (!button || S.busy) return;
+    const page = Number(button.dataset.page);
+    if (!Number.isInteger(page) || page < 1 || page === S.currentPage) return;
+
+    if (S.abort){ S.abort.abort(); S.abort = null; }
+    S.busy = false;
+    S.end = false;
+    S.items = [];
+    S.currentPage = page;
+    grid.innerHTML = "";
+    msg.textContent = "";
+    pagination.hidden = true;
+
+    if (S.type === "anime"){
+      S.page = page;
+    }else{
+      S.skip = (page - 1) * S.pageSize;
+    }
+    load();
+    grid.scrollIntoView({ behavior:"smooth", block:"start" });
+  });
 
   let deb;
   function restartSearch(){
-    S.q = q.value.trim(); S.skip = 0; S.page = 1; S.end = false; S.items = []; grid.innerHTML = "";
+    S.q = q.value.trim(); S.skip = 0; S.page = 1; S.currentPage = 1; S.pageSize = 0;
+    S.end = false; S.items = []; grid.innerHTML = "";
     if (S.view === "catalog"){
       if (S.abort){ S.abort.abort(); S.abort = null; }
       S.busy = false;
