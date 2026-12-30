@@ -703,7 +703,7 @@
     const next = isTv ? getNextEpisode(m, s, e) : null;
 
     sheet.innerHTML = `
-      <div class="frame"><iframe id="fr" src="${url}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="origin"></iframe></div>
+      <div class="frame"><iframe id="fr" src="${url}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe></div>
       <div class="pbar">
         <span class="name">${esc(m.name)}${isTv ? ` · T${s} E${e}` : ""}</span>
         <span class="player-status" id="playerStatus" role="status" aria-live="polite">Conectando con el servidor…</span>
