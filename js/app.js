@@ -10,7 +10,9 @@
     { id:"pls",  name:"Servidor 2 · PlayLatinSRC", movie:id=>`https://playlatinsrc.co/movie/${id}`,
       tv:(id,s,e)=>`https://playlatinsrc.co/custom/serial/${id}/${s}/${e}`, param:null },
     { id:"vapi", name:"Servidor 3 · VidAPI", movie:id=>`https://vaplayer.ru/embed/movie/${id}`,
-      tv:(id,s,e)=>`https://vaplayer.ru/embed/tv/${id}/${s}/${e}`, param:"resumeAt" }
+      tv:(id,s,e)=>`https://vaplayer.ru/embed/tv/${id}/${s}/${e}`, param:"resumeAt" },
+    { id:"vlink", name:"Servidor 4 · VidLink", movie:id=>`https://vidlink.pro/movie/${id}`,
+      tv:(id,s,e)=>`https://vidlink.pro/tv/${id}/${s}/${e}`, param:null }
   ];
 
   const GENRES = {
